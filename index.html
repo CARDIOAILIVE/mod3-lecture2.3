@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lecture 2.3: FHIR and Healthcare Data Exchange - CAILP Module 3</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; line-height: 1.8; color: #333; background: linear-gradient(135deg, #5BC5F2 0%, #4A90E2 100%); padding: 20px; }
+        .container { max-width: 1200px; margin: 0 auto; background: white; border-radius: 15px; box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2); overflow: hidden; }
+        .header { background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%); color: white; padding: 40px; }
+        .header h1 { font-size: 2.2em; margin-bottom: 10px; }
+        .header .meta { font-size: 1.1em; opacity: 0.9; margin-top: 15px; }
+        .content { padding: 40px; }
+        .objectives { background: #E8F6FC; padding: 25px; border-radius: 10px; border-left: 5px solid #5BC5F2; margin-bottom: 30px; }
+        .objectives h2 { color: #1e3c72; margin-bottom: 15px; }
+        .objectives ul { list-style: none; padding-left: 0; }
+        .objectives li { padding: 8px 0 8px 25px; position: relative; }
+        .objectives li:before { content: "→"; position: absolute; left: 0; color: #5BC5F2; font-weight: bold; }
+        .section { margin: 40px 0; }
+        .section h2 { color: #1e3c72; font-size: 1.8em; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 3px solid #5BC5F2; }
+        .section h3 { color: #2a5298; font-size: 1.4em; margin-top: 25px; margin-bottom: 15px; }
+        .section h4 { color: #1e3c72; font-size: 1.2em; margin-top: 20px; margin-bottom: 10px; }
+        .info-box { background: #E8F6FC; border-left: 4px solid #5BC5F2; padding: 20px; margin: 20px 0; border-radius: 5px; }
+        .example-box { background: #F0F8F0; border-left: 4px solid #4CAF50; padding: 20px; margin: 20px 0; border-radius: 5px; }
+        .warning-box { background: #FFF3E0; border-left: 4px solid #FF9800; padding: 20px; margin: 20px 0; border-radius: 5px; }
+        .code-box { background: #F5F5F5; border: 1px solid #ddd; padding: 20px; margin: 20px 0; border-radius: 5px; font-family: 'Courier New', monospace; overflow-x: auto; font-size: 0.9em; }
+        table { width: 100%; border-collapse: collapse; margin: 20px 0; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        table th { background: #1e3c72; color: white; padding: 15px; text-align: left; }
+        table td { padding: 12px 15px; border-bottom: 1px solid #ddd; }
+        table tr:hover { background: #F5F5F5; }
+        ul, ol { margin-left: 25px; margin-bottom: 15px; }
+        li { margin-bottom: 8px; }
+        .footer { background: #1e3c72; color: white; text-align: center; padding: 20px; }
+        .nav-buttons { display: flex; justify-content: space-between; margin-top: 40px; padding-top: 20px; border-top: 2px solid #E0E0E0; }
+        .btn { padding: 12px 25px; background: #5BC5F2; color: white; text-decoration: none; border-radius: 5px; font-weight: 600; transition: background 0.3s; }
+        .btn:hover { background: #4A90E2; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Lecture 2.3: FHIR and Healthcare Data Exchange</h1>
+            <div class="meta"><strong>Module 3, Week 2</strong> | Duration: 50 minutes | CAILP</div>
+        </div>
+
+        <div class="content">
+            <div class="objectives">
+                <h2>Learning Objectives</h2>
+                <ul>
+                    <li>Understand FHIR architecture and resource model</li>
+                    <li>Master FHIR RESTful APIs for data retrieval and submission</li>
+                    <li>Learn to work with core FHIR resources (Patient, Observation, Condition)</li>
+                    <li>Implement SMART on FHIR for secure app authorization</li>
+                    <li>Build AI applications that integrate with FHIR-enabled EHRs</li>
+                </ul>
+            </div>
+
+            <div class="section">
+                <h2>1. Introduction to FHIR</h2>
+                
+                <h3>What is FHIR?</h3>
+                <p><strong>FHIR (Fast Healthcare Interoperability Resources)</strong> is a modern standard for exchanging healthcare information electronically. Developed by HL7, FHIR combines the best features of:</p>
+                
+                <ul>
+                    <li><strong>HL7 v2:</strong> Messaging flexibility</li>
+                    <li><strong>HL7 v3:</strong> Rigorous data modeling</li>
+                    <li><strong>CDA:</strong> Document-based exchange</li>
+                    <li><strong>Modern web standards:</strong> RESTful APIs, JSON, OAuth</li>
+                </ul>
+
+                <div class="info-box">
+                    <strong>Why FHIR Matters for AI:</strong>
+                    <ul>
+                        <li>Mandated by U.S. regulation (21st Century Cures Act)</li>
+                        <li>Modern, developer-friendly API (REST, JSON)</li>
+                        <li>Enables patient-facing AI applications</li>
+                        <li>Standardized data access across EHR vendors</li>
+                        <li>Growing adoption worldwide (>90% of U.S. hospitals)</li>
+                    </ul>
+                </div>
+
+                <h3>FHIR vs. HL7 v2 vs. CDA</h3>
+                <table>
+                    <tr>
+                        <th>Feature</th>
+                        <th>HL7 v2</th>
+                        <th>CDA</th>
+                        <th>FHIR</th>
+                    </tr>
+                    <tr>
+                        <td><strong>Format</strong></td>
+                        <td>Pipe-delimited messages</td>
+                        <td>XML documents</td>
+                        <td>JSON/XML resources</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Protocol</strong></td>
+                        <td>MLLP (TCP/IP)</td>
+                        <td>Document-based</td>
+                        <td>RESTful HTTP APIs</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Complexity</strong></td>
+                        <td>Moderate</td>
+                        <td>High (complex XML schemas)</td>
+                        <td>Low (web-friendly)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Use Case</strong></td>
+                        <td>Real-time hospital systems</td>
+                        <td>Document exchange (discharge summaries)</td>
+                        <td>Modern apps, patient access, APIs</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Developer Experience</strong></td>
+                        <td>Difficult (custom parsing)</td>
+                        <td>Very difficult (XML complexity)</td>
+                        <td>Easy (standard web technologies)</td>
+                    </tr>
+                </table>
+
+                <h3>FHIR Versions</h3>
+                <ul>
+                    <li><strong>DSTU2 (2015):</strong> First widely adopted version</li>
+                    <li><strong>STU3 (2017):</strong> Improved stability</li>
+                    <li><strong>R4 (2019):</strong> First normative release - <strong>current standard</strong></li>
+                    <li><strong>R5 (2023):</strong> Latest version with advanced features</li>
+                </ul>
+
+                <div class="warning-box">
+                    <strong>Important:</strong> Always check which FHIR version your EHR supports. Most production systems use <strong>R4</strong>, but legacy systems may still use STU3 or DSTU2.
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>2. FHIR Resource Model</h2>
+
+                <h3>What is a Resource?</h3>
+                <p>A <strong>Resource</strong> is the basic unit of healthcare data in FHIR. Think of it as a structured JSON/XML object representing a healthcare concept.</p>
+
+                <h3>Core FHIR Resources</h3>
+                <table>
+                    <tr>
+                        <th>Resource</th>
+                        <th>Description</th>
+                        <th>Example Use</th>
+                    </tr>
+                    <tr>
+                        <td><strong>Patient</strong></td>
+                        <td>Demographics and administrative info</td>
+                        <td>Name, DOB, sex, contact info</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Observation</strong></td>
+                        <td>Measurements, test results, vital signs</td>
+                        <td>Blood pressure, lab values, SpO2</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Condition</strong></td>
+                        <td>Diagnoses, problems, health concerns</td>
+                        <td>Diabetes, hypertension, asthma</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Procedure</strong></td>
+                        <td>Medical interventions performed</td>
+                        <td>Surgery, imaging, procedures</td>
+                    </tr>
+                    <tr>
+                        <td><strong>MedicationRequest</strong></td>
+                        <td>Prescriptions and medication orders</td>
+                        <td>Metformin 500mg PO BID</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Encounter</strong></td>
+                        <td>Healthcare visit or admission</td>
+                        <td>Office visit, hospitalization</td>
+                    </tr>
+                    <tr>
+                        <td><strong>DiagnosticReport</strong></td>
+                        <td>Lab/imaging report with findings</td>
+                        <td>CBC results, radiology report</td>
+                    </tr>
+                    <tr>
+                        <td><strong>AllergyIntolerance</strong></td>
+                        <td>Allergies and adverse reactions</td>
+                        <td>Penicillin allergy, latex sensitivity</td>
+                    </tr>
+                </table>
+
+                <h3>Example: Patient Resource</h3>
+                <div class="code-box">
+{
+  "resourceType": "Patient",
+  "id": "example-patient",
+  "identifier": [
+    {
+      "system": "http://hospital.org/patient-ids",
+      "value": "MRN123456"
+    }
+  ],
+  "active": true,
+  "name": [
+    {
+      "use": "official",
+      "family": "Doe",
+      "given": ["John", "Robert"]
+    }
+  ],
+  "telecom": [
+    {
+      "system": "phone",
+      "value": "(555) 123-4567",
+      "use": "home"
+    },
+    {
+      "system": "email",
+      "value": "<a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="7812171016561c171d381d15191114561b1715">[email&#160;protected]</a>"
+    }
+  ],
+  "gender": "male",
+  "birthDate": "1975-06-15",
+  "address": [
+    {
+      "use": "home",
+      "line": ["123 Main Street"],
+      "city": "Columbus",
+      "state": "OH",
+      "postalCode": "43201",
+      "country": "USA"
+    }
+  ]
+}
+                </div>
+
+                <h3>Example: Observation Resource (Blood Pressure)</h3>
+                <div class="code-box">
+{
+  "resourceType": "Observation",
+  "id": "bp-example",
+  "status": "final",
+  "category": [
+    {
+      "coding": [
+        {
+          "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+          "code": "vital-signs",
+          "display": "Vital Signs"
+        }
+      ]
+    }
+  ],
+  "code": {
+    "coding": [
+      {
+        "system": "http://loinc.org",
+        "code": "85354-9",
+        "display": "Blood pressure panel"
+      }
+    ]
+  },
+  "subject": {
+    "reference": "Patient/example-patient"
+  },
+  "effectiveDateTime": "2024-01-15T10:30:00Z",
+  "component": [
+    {
+      "code": {
+        "coding": [
+          {
+            "system": "http://loinc.org",
+            "code": "8480-6",
+            "display": "Systolic blood pressure"
+          }
+        ]
+      },
+      "valueQuantity": {
+        "value": 145,
+        "unit": "mm[Hg]",
+        "system": "http://unitsofmeasure.org",
+        "code": "mm[Hg]"
+      }
+    },
+    {
+      "code": {
+        "coding": [
+          {
+            "system": "http://loinc.org",
+            "code": "8462-4",
+            "display": "Diastolic blood pressure"
+          }
+        ]
+      },
+      "valueQuantity": {
+        "value": 92,
+        "unit": "mm[Hg]",
+        "system": "http://unitsofmeasure.org",
+        "code": "mm[Hg]"
+      }
+    }
+  ]
+}
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>3. FHIR RESTful API</h2>
+
+                <h3>RESTful Operations</h3>
+                <table>
+                    <tr>
+                        <th>Operation</th>
+                        <th>HTTP Method</th>
+                        <th>Example URL</th>
+                        <th>Purpose</th>
+                    </tr>
+                    <tr>
+                        <td><strong>read</strong></td>
+                        <td>GET</td>
+                        <td>/Patient/123</td>
+                        <td>Get specific resource by ID</td>
+                    </tr>
+                    <tr>
+                        <td><strong>search</strong></td>
+                        <td>GET</td>
+                        <td>/Patient?name=Smith</td>
+                        <td>Search for resources</td>
+                    </tr>
+                    <tr>
+                        <td><strong>create</strong></td>
+                        <td>POST</td>
+                        <td>/Patient</td>
+                        <td>Create new resource</td>
+                    </tr>
+                    <tr>
+                        <td><strong>update</strong></td>
+                        <td>PUT</td>
+                        <td>/Patient/123</td>
+                        <td>Update existing resource</td>
+                    </tr>
+                    <tr>
+                        <td><strong>delete</strong></td>
+                        <td>DELETE</td>
+                        <td>/Patient/123</td>
+                        <td>Delete resource</td>
+                    </tr>
+                </table>
+
+                <h3>Python FHIR Client Example</h3>
+                <div class="code-box">
+# Install: pip install fhirclient
+
+from fhirclient import client
+from fhirclient.models.patient import Patient
+from fhirclient.models.observation import Observation
+
+# Configure FHIR server connection
+settings = {
+    'app_id': 'my_ai_app',
+    'api_base': 'https://fhir.epic.com/interconnect-fhir-oauth/api/FHIR/R4'
+}
+
+smart = client.FHIRClient(settings=settings)
+
+# Search for patients by name
+import fhirclient.models.patient as p
+
+search = p.Patient.where(struct={'name': 'John Doe'})
+patients = search.perform_resources(smart.server)
+
+for patient in patients:
+    print(f"Patient: {patient.name[0].given[0]} {patient.name[0].family}")
+    print(f"DOB: {patient.birthDate.isostring}")
+    print(f"MRN: {patient.identifier[0].value}")
+    print("---")
+                </div>
+
+                <h3>Search Parameters</h3>
+                <div class="code-box">
+import requests
+
+# Base FHIR server URL
+base_url = "https://fhir.hospital.org/r4"
+
+# Example 1: Search patients by identifier (MRN)
+response = requests.get(
+    f"{base_url}/Patient",
+    params={'identifier': 'MRN123456'},
+    headers={'Authorization': 'Bearer <token>'}
+)
+patients = response.json()
+
+# Example 2: Search observations by patient and date range
+response = requests.get(
+    f"{base_url}/Observation",
+    params={
+        'patient': 'Patient/123',
+        'category': 'vital-signs',
+        'date': 'ge2024-01-01'  # Greater than or equal to Jan 1, 2024
+    },
+    headers={'Authorization': 'Bearer <token>'}
+)
+observations = response.json()
+
+# Example 3: Search conditions (diagnoses) by patient
+response = requests.get(
+    f"{base_url}/Condition",
+    params={
+        'patient': 'Patient/123',
+        'clinical-status': 'active'
+    },
+    headers={'Authorization': 'Bearer <token>'}
+)
+conditions = response.json()
+                </div>
+
+                <h3>FHIR Search Prefixes</h3>
+                <table>
+                    <tr>
+                        <th>Prefix</th>
+                        <th>Meaning</th>
+                        <th>Example</th>
+                    </tr>
+                    <tr>
+                        <td><strong>eq</strong></td>
+                        <td>Equal to</td>
+                        <td>?date=eq2024-01-15</td>
+                    </tr>
+                    <tr>
+                        <td><strong>ne</strong></td>
+                        <td>Not equal to</td>
+                        <td>?status=ne:completed</td>
+                    </tr>
+                    <tr>
+                        <td><strong>gt</strong></td>
+                        <td>Greater than</td>
+                        <td>?date=gt2024-01-01</td>
+                    </tr>
+                    <tr>
+                        <td><strong>ge</strong></td>
+                        <td>Greater than or equal</td>
+                        <td>?date=ge2024-01-01</td>
+                    </tr>
+                    <tr>
+                        <td><strong>lt</strong></td>
+                        <td>Less than</td>
+                        <td>?date=lt2024-12-31</td>
+                    </tr>
+                    <tr>
+                        <td><strong>le</strong></td>
+                        <td>Less than or equal</td>
+                        <td>?date=le2024-12-31</td>
+                    </tr>
+                </table>
+            </div>
+
+            <div class="section">
+                <h2>4. SMART on FHIR</h2>
+
+                <h3>What is SMART on FHIR?</h3>
+                <p><strong>SMART (Substitutable Medical Applications, Reusable Technologies)</strong> is a framework for building apps that integrate securely with EHR systems using FHIR APIs and OAuth 2.0.</p>
+
+                <div class="info-box">
+                    <strong>Key Benefits:</strong>
+                    <ul>
+                        <li>Standardized authentication and authorization</li>
+                        <li>Apps can launch from within EHR workflow</li>
+                        <li>Patient and provider context automatically passed to app</li>
+                        <li>Secure, delegated access to patient data</li>
+                    </ul>
+                </div>
+
+                <h3>SMART App Launch Flow</h3>
+                <div class="example-box">
+                    <h4>EHR Launch Sequence:</h4>
+                    <ol>
+                        <li><strong>User clicks app icon</strong> in EHR</li>
+                        <li><strong>EHR redirects</strong> to app's launch URL with <code>iss</code> (issuer) and <code>launch</code> token</li>
+                        <li><strong>App discovers</strong> authorization endpoint from FHIR server metadata</li>
+                        <li><strong>App requests authorization</strong> with scopes (e.g., <code>patient/Observation.read</code>)</li>
+                        <li><strong>EHR returns</strong> authorization code</li>
+                        <li><strong>App exchanges</strong> code for access token and patient context</li>
+                        <li><strong>App uses token</strong> to access FHIR API</li>
+                    </ol>
+                </div>
+
+                <h3>SMART Scopes</h3>
+                <table>
+                    <tr>
+                        <th>Scope</th>
+                        <th>Permission</th>
+                        <th>Example</th>
+                    </tr>
+                    <tr>
+                        <td><strong>patient/*.read</strong></td>
+                        <td>Read all patient data</td>
+                        <td>Full chart review</td>
+                    </tr>
+                    <tr>
+                        <td><strong>patient/Observation.read</strong></td>
+                        <td>Read patient's observations</td>
+                        <td>View vital signs, labs</td>
+                    </tr>
+                    <tr>
+                        <td><strong>patient/Condition.read</strong></td>
+                        <td>Read patient's conditions</td>
+                        <td>View diagnoses</td>
+                    </tr>
+                    <tr>
+                        <td><strong>patient/MedicationRequest.read</strong></td>
+                        <td>Read patient's medications</td>
+                        <td>View prescriptions</td>
+                    </tr>
+                    <tr>
+                        <td><strong>user/*.read</strong></td>
+                        <td>Read data for current user's patients</td>
+                        <td>Provider accessing all patients</td>
+                    </tr>
+                    <tr>
+                        <td><strong>launch/patient</strong></td>
+                        <td>Request patient context</td>
+                        <td>Know which patient is selected</td>
+                    </tr>
+                </table>
+
+                <h3>Python SMART App Example</h3>
+                <div class="code-box">
+from flask import Flask, redirect, request, session
+from fhirclient import client
+import requests
+
+app = Flask(__name__)
+app.secret_key = 'your-secret-key-here'
+
+# SMART configuration
+SMART_SETTINGS = {
+    'app_id': 'my-ai-risk-calculator',
+    'api_base': 'https://fhir.epic.com/interconnect-fhir-oauth/api/FHIR/R4',
+    'redirect_uri': 'http://localhost:5000/callback'
+}
+
+@app.route('/launch')
+def launch():
+    """Handle EHR launch"""
+    iss = request.args.get('iss')  # FHIR server URL
+    launch_token = request.args.get('launch')  # Launch context token
+    
+    # Store launch context
+    session['iss'] = iss
+    session['launch'] = launch_token
+    
+    # Initialize SMART client
+    smart = client.FHIRClient(settings=SMART_SETTINGS)
+    smart.server.base_uri = iss
+    
+    # Request authorization
+    auth_url = smart.authorize_url
+    
+    return redirect(auth_url)
+
+@app.route('/callback')
+def callback():
+    """Handle OAuth callback"""
+    code = request.args.get('code')
+    
+    # Exchange code for token
+    smart = client.FHIRClient(settings=SMART_SETTINGS)
+    smart.handle_callback(request.url)
+    
+    # Get patient context
+    patient_id = smart.patient_id
+    
+    # Fetch patient data
+    from fhirclient.models.patient import Patient
+    patient = Patient.read(patient_id, smart.server)
+    
+    # Fetch recent observations
+    from fhirclient.models.observation import Observation
+    search = Observation.where(struct={
+        'patient': patient_id,
+        'category': 'vital-signs',
+        '_count': 10
+    })
+    observations = search.perform_resources(smart.server)
+    
+    # Run AI risk prediction
+    risk_score = calculate_risk(patient, observations)
+    
+    return f"""
+        <h1>AI Risk Score</h1>
+        <p>Patient: {patient.name[0].text}</p>
+        <p>Risk Score: {risk_score:.2f}</p>
+    """
+
+def calculate_risk(patient, observations):
+    """Placeholder for AI risk calculation"""
+    # Your AI model here
+    return 0.75
+
+if __name__ == '__main__':
+    app.run(port=5000, debug=True)
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>5. Building AI Applications with FHIR</h2>
+
+                <h3>Use Case: Diabetes Risk Prediction</h3>
+                <div class="code-box">
+import requests
+from fhirclient import client
+from fhirclient.models import patient, observation, condition
+import pandas as pd
+import joblib
+
+class DiabetesRiskCalculator:
+    """FHIR-enabled diabetes risk calculator"""
+    
+    def __init__(self, fhir_base_url, access_token):
+        self.base_url = fhir_base_url
+        self.headers = {'Authorization': f'Bearer {access_token}'}
+        self.model = joblib.load('diabetes_model.pkl')
+    
+    def get_patient_data(self, patient_id):
+        """Fetch patient demographics and clinical data"""
+        
+        # Get patient demographics
+        patient_response = requests.get(
+            f"{self.base_url}/Patient/{patient_id}",
+            headers=self.headers
+        )
+        patient_data = patient_response.json()
+        
+        # Calculate age
+        from datetime import datetime
+        birth_date = datetime.fromisoformat(patient_data['birthDate'])
+        age = (datetime.now() - birth_date).days // 365
+        
+        # Get sex
+        sex = 1 if patient_data['gender'] == 'female' else 0
+        
+        # Get BMI (from recent observations)
+        bmi = self.get_latest_observation(patient_id, '39156-5')  # LOINC for BMI
+        
+        # Get HbA1c
+        hba1c = self.get_latest_observation(patient_id, '4548-4')  # LOINC for HbA1c
+        
+        # Get glucose
+        glucose = self.get_latest_observation(patient_id, '2339-0')  # LOINC for glucose
+        
+        # Get blood pressure
+        bp_systolic = self.get_latest_observation(patient_id, '8480-6')
+        
+        # Check for hypertension diagnosis
+        has_hypertension = self.has_condition(patient_id, 'I10')  # ICD-10 for HTN
+        
+        return {
+            'age': age,
+            'sex': sex,
+            'bmi': bmi,
+            'hba1c': hba1c,
+            'glucose': glucose,
+            'bp_systolic': bp_systolic,
+            'hypertension': int(has_hypertension)
+        }
+    
+    def get_latest_observation(self, patient_id, loinc_code):
+        """Get most recent observation value for a given LOINC code"""
+        response = requests.get(
+            f"{self.base_url}/Observation",
+            params={
+                'patient': patient_id,
+                'code': f'http://loinc.org|{loinc_code}',
+                '_sort': '-date',
+                '_count': 1
+            },
+            headers=self.headers
+        )
+        
+        data = response.json()
+        if data.get('total', 0) > 0:
+            entry = data['entry'][0]['resource']
+            if 'valueQuantity' in entry:
+                return entry['valueQuantity']['value']
+        return None
+    
+    def has_condition(self, patient_id, icd10_code):
+        """Check if patient has active condition"""
+        response = requests.get(
+            f"{self.base_url}/Condition",
+            params={
+                'patient': patient_id,
+                'code': f'http://hl7.org/fhir/sid/icd-10|{icd10_code}',
+                'clinical-status': 'active'
+            },
+            headers=self.headers
+        )
+        
+        data = response.json()
+        return data.get('total', 0) > 0
+    
+    def predict_risk(self, patient_id):
+        """Calculate diabetes risk score"""
+        
+        # Fetch patient data
+        features = self.get_patient_data(patient_id)
+        
+        # Prepare for model
+        X = pd.DataFrame([features])
+        
+        # Predict
+        risk_score = self.model.predict_proba(X)[0][1]
+        
+        return {
+            'patient_id': patient_id,
+            'risk_score': float(risk_score),
+            'risk_category': 'High' if risk_score > 0.7 else 'Moderate' if risk_score > 0.4 else 'Low',
+            'features': features
+        }
+
+# Usage
+calculator = DiabetesRiskCalculator(
+    fhir_base_url='https://fhir.hospital.org/r4',
+    access_token='your-access-token'
+)
+
+result = calculator.predict_risk('Patient/123')
+print(f"Diabetes Risk: {result['risk_category']} ({result['risk_score']:.2%})")
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>6. FHIR Bulk Data Export</h2>
+
+                <h3>What is Bulk Data Export?</h3>
+                <p>For AI/ML training, you often need large datasets. FHIR Bulk Data API allows exporting entire populations of patient data efficiently.</p>
+
+                <div class="code-box">
+import requests
+import time
+
+# Initiate bulk export
+export_response = requests.post(
+    'https://fhir.hospital.org/r4/$export',
+    headers={
+        'Authorization': 'Bearer <token>',
+        'Accept': 'application/fhir+json',
+        'Prefer': 'respond-async'
+    },
+    params={
+        '_type': 'Patient,Observation,Condition',  # Resources to export
+        '_since': '2023-01-01T00:00:00Z'  # Only data since this date
+    }
+)
+
+# Get status endpoint
+status_url = export_response.headers['Content-Location']
+
+# Poll for completion
+while True:
+    status_response = requests.get(
+        status_url,
+        headers={'Authorization': 'Bearer <token>'}
+    )
+    
+    if status_response.status_code == 200:
+        # Export complete
+        result = status_response.json()
+        break
+    elif status_response.status_code == 202:
+        # Still processing
+        retry_after = int(status_response.headers.get('Retry-After', 60))
+        time.sleep(retry_after)
+    else:
+        raise Exception(f"Export failed: {status_response.status_code}")
+
+# Download NDJSON files
+for file_info in result['output']:
+    file_url = file_info['url']
+    resource_type = file_info['type']
+    
+    # Download file
+    file_response = requests.get(
+        file_url,
+        headers={'Authorization': 'Bearer <token>'}
+    )
+    
+    # Save to disk
+    with open(f'{resource_type}.ndjson', 'wb') as f:
+        f.write(file_response.content)
+    
+    print(f"Downloaded {resource_type} data")
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>Summary and Key Takeaways</h2>
+                <ul>
+                    <li><strong>FHIR is the future of healthcare interoperability</strong>—modern, RESTful, developer-friendly</li>
+                    <li><strong>Resources are the building blocks</strong>: Patient, Observation, Condition, etc.</li>
+                    <li><strong>RESTful API operations</strong> make data access straightforward (GET, POST, PUT, DELETE)</li>
+                    <li><strong>SMART on FHIR enables secure app integration</strong> with EHR workflows using OAuth 2.0</li>
+                    <li><strong>Search parameters are powerful</strong> for querying specific patient data</li>
+                    <li><strong>Bulk Data API is essential</strong> for population-level AI/ML training datasets</li>
+                    <li><strong>Understanding FHIR is critical</strong> for building production AI healthcare applications</li>
+                </ul>
+
+                <div class="info-box">
+                    <strong>Next Steps:</strong> In Lecture 2.4, we'll explore <strong>Cloud Computing for Healthcare AI</strong>—infrastructure for scaling AI applications.
+                </div>
+            </div>
+
+            <div class="nav-buttons">
+                <a href="https://mod3-index.vercel.app/" class="btn">← Back to Module Index</a>
+                <a href="#" class="btn">Next Lecture: Cloud Computing →</a>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>CAILP Module 3: AI Technology Deep Dive & Data
